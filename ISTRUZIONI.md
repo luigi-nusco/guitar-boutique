@@ -2,7 +2,7 @@
 
 ## Prima di pubblicare
 Apri `config.json` e completa:
-- `url`: l'indirizzo del sito su Netlify (es. `https://guitarboutique.netlify.app`)
+- `url`: l'indirizzo del sito su Netlify (es. `https://guitarboutique.it`)
 - `email`: l'indirizzo email completo
 
 Poi rigenera il sito con `python3 build.py` (oppure chiedi a Claude di farlo).
