@@ -18,7 +18,7 @@ jobs:
         run: |
           git add content img
           if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
-          git config user.name "guitar-boutique-bot"
-          git config user.email "actions@users.noreply.github.com"
+          git config user.name "luigi-nusco"
+          git config user.email "369365559+luigi-nusco@users.noreply.github.com"
           git commit -m "Nuovi strumenti da Mercatino Musicale"
           git push
