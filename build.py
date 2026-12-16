@@ -91,7 +91,7 @@ def card(x):
     return (f'<div class="card" data-k="{e(x["tipo"])}" data-b="{e(x["marca"])}"><a class="cl" href="{u}">'
             f'<img loading="lazy" src="{e(img)}" alt="{e(x["titolo"])}" width="600" height="800">'
             f'<div><small>{e(x["marca"])}</small><h3>{e(x["titolo"])}</h3></div></a>'
-            f'<a class="buy" href="{u}#acquista">Acquista</a></div>')
+            f'</div>')
 
 
 def home(items):
