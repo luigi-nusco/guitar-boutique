@@ -155,7 +155,7 @@ def page(x, items):
 <p class="crumb"><a href="/">Collezione</a> › <a href="/#{[g for g, _, k in TIPI if k == x['tipo']][0]}">{e(x['tipo'])}</a></p>
 <div class="dlg">
 <div class="gal"><div class="track" id="track">{slides}</div><button class="nav prev" id="pv" aria-label="Foto precedente">‹</button><button class="nav next" id="nx" aria-label="Foto successiva">›</button><span class="count" id="cnt"></span></div>
-<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext buy-btn" href="#acquista" data-m="Acquisto">Acquista</a><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a>''' + (f'<a class="ext wa-btn" href="{e(wa_link("Buongiorno, sono interessato a " + x["titolo"] + "."))}" rel="noopener">{WA_SVG}WhatsApp</a>' if C.get('whatsapp') else '') + f'''</div>{link}
+<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a>''' + (f'<a class="ext wa-btn" href="{e(wa_link("Buongiorno, sono interessato a " + x["titolo"] + "."))}" rel="noopener">{WA_SVG}WhatsApp</a>' if C.get('whatsapp') else '') + f'''</div>{link}
 <form class="req" id="richiesta" name="richiesta" method="POST" action="/grazie/" data-netlify="true" netlify-honeypot="bot-field">
 <span id="acquista"></span><h2 id="ftitle">Chiedi informazioni</h2>
 <input type="hidden" name="form-name" value="richiesta">
