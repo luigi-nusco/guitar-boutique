@@ -70,9 +70,11 @@ def ld(obj):
 
 def card(x):
     img = x['foto'][0] if x['foto'] else ''
-    return (f'<a class="card" href="/strumenti/{e(x["slug"])}/" data-k="{e(x["tipo"])}" data-b="{e(x["marca"])}">'
+    u = f'/strumenti/{e(x["slug"])}/'
+    return (f'<div class="card" data-k="{e(x["tipo"])}" data-b="{e(x["marca"])}"><a class="cl" href="{u}">'
             f'<img loading="lazy" src="{e(img)}" alt="{e(x["titolo"])}" width="600" height="800">'
-            f'<div><small>{e(x["marca"])}</small><h3>{e(x["titolo"])}</h3></div></a>')
+            f'<div><small>{e(x["marca"])}</small><h3>{e(x["titolo"])}</h3></div></a>'
+            f'<a class="buy" href="{u}#acquista">Acquista</a></div>')
 
 
 def home(items):
@@ -136,16 +138,18 @@ def page(x, items):
 <p class="crumb"><a href="/">Collezione</a> › <a href="/#{[g for g, _, k in TIPI if k == x['tipo']][0]}">{e(x['tipo'])}</a></p>
 <div class="dlg">
 <div class="gal"><div class="track" id="track">{slides}</div><button class="nav prev" id="pv" aria-label="Foto precedente">‹</button><button class="nav next" id="nx" aria-label="Foto successiva">›</button><span class="count" id="cnt"></span></div>
-<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><a class="ext info-btn" href="#richiesta">Chiedi informazioni</a>{link}
+<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext buy-btn" href="#acquista" data-m="Acquisto">Acquista</a><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a></div>{link}
 <form class="req" id="richiesta" name="richiesta" method="POST" action="/grazie/" data-netlify="true" netlify-honeypot="bot-field">
-<h2>Chiedi informazioni</h2>
+<span id="acquista"></span><h2 id="ftitle">Chiedi informazioni</h2>
 <input type="hidden" name="form-name" value="richiesta">
+<input type="hidden" name="motivo" id="motivo" value="Informazioni">
 <input type="hidden" name="strumento" value="{e(x['titolo'])}">
 <p hidden><label>Non compilare <input name="bot-field"></label></p>
 <label>Nome<input name="nome" required autocomplete="name"></label>
 <label>Email<input type="email" name="email" required autocomplete="email"></label>
 <label>Telefono (facoltativo)<input type="tel" name="telefono" autocomplete="tel"></label>
-<label>Messaggio<textarea name="messaggio" rows="4" required>Buongiorno, vorrei avere informazioni su {e(x['titolo'])}.</textarea></label>
+<label>Messaggio<textarea name="messaggio" id="msg" rows="4" required data-t="{e(x['titolo'])}">Buongiorno, vorrei avere informazioni su {e(x['titolo'])}.</textarea></label>
+<p class="note" id="bnote" hidden>Lasciami i tuoi dati: ti ricontatto io per prezzo e modalità di acquisto.</p>
 <button class="ext" type="submit">Invia la richiesta</button>
 <p class="ask">Oppure scrivi a <a href="mailto:{e(C['email'])}?subject={e(x['titolo'])}">{e(C['email'])}</a></p>
 </form></div>
@@ -163,6 +167,10 @@ th.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)go(+b.
 let t;tr.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,80)});
 document.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft')go(idx()-1);if(ev.key==='ArrowRight')go(idx()+1)});
 upd();
+const msg=document.getElementById("msg"),nm=msg.dataset.t;
+const mode=m=>{const buy=m==='Acquisto';document.getElementById('motivo').value=m;document.getElementById('ftitle').textContent=buy?'Acquista questo strumento':'Chiedi informazioni';document.getElementById('bnote').hidden=!buy;msg.value=buy?`Buongiorno, sono interessato ad acquistare ${nm}. Potete ricontattarmi?`:`Buongiorno, vorrei avere informazioni su ${nm}.`};
+document.querySelectorAll('[data-m]').forEach(a=>a.addEventListener('click',()=>mode(a.dataset.m)));
+if(location.hash==='#acquista')mode('Acquisto');
 }
 </script>
 </body>

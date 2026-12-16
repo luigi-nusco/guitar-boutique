@@ -98,3 +98,14 @@ footer p{margin:0 0 6px}
 .quote{padding:22px 0}
 .quote p{font-size:clamp(22px,3.2vw,34px);margin-bottom:8px}
 .quote footer{font-size:14px}
+.card{cursor:default}
+.card .cl{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
+.card .cl:focus-visible,.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.buy{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 14px 14px;border-radius:22px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.buy:hover{filter:brightness(1.08)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.acts .ext{margin:0}
+.buy-btn{background:var(--acc)}
+.info-btn{background:var(--plum);margin-right:0}
+.note{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:600px){.buy{margin:0 7px 8px;min-height:40px;font-size:13px;border-radius:20px}}
