@@ -90,3 +90,8 @@ footer p{margin:0 0 6px}
 .card img,.track img,.hero figure img{height:auto}.hero figure img{height:100%}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{border-radius:8px}.card div{padding:6px 7px 9px}.card small{font-size:11px}.card h3{font-size:14px;line-height:1.1}.card:hover{transform:none}}
 @media(max-width:600px){.bar .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;padding-block:8px}.bar .wrap::-webkit-scrollbar{display:none}.chip{flex:none;padding:0 14px}}
+.quote{background:var(--acc);color:#fff;padding:44px 0}
+.quote blockquote{margin:0;max-width:900px}
+.quote p{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:0 0 14px;color:#fff}
+.quote footer{background:none;padding:0;color:#2a141d;font-weight:600;font-size:16px}
+.quote footer span{font-weight:400;font-style:italic}

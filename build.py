@@ -98,6 +98,7 @@ def home(items):
 </div>
 <figure><img src="{e(hero)}" alt="Chitarra della collezione Guitar Boutique" width="600" height="800"></figure>
 </div></section>
+<section class="quote"><div class="wrap"><blockquote><p>“Il blues? È la madre della musica americana. Ecco cos’è: la sorgente.”</p><footer>B.B. King <span lang="en">· “The blues? It’s the mother of American music. That’s what it is, the source.”</span></footer></blockquote></div></section>
 <div class="bar"><div class="wrap" id="bar">
 <button class="chip" data-k="" aria-pressed="true">Tutti</button>
 <button class="chip" data-k="Elettrica" aria-pressed="false">Elettriche</button>
