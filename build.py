@@ -90,7 +90,8 @@ def home(items):
                {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
                    {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/strumenti/{x['slug']}/", "name": x['titolo']} for i, x in enumerate(items)]}])
     opts = ''.join(f'<option>{e(b)}</option>' for b in marche)
-    return head(f"{C['nome']} · Collezione di chitarre e amplificatori", C['descrizione'], '/', hero, data) + f'''<section class="hero"><div class="wrap">
+    return head(f"{C['nome']} · Collezione di chitarre e amplificatori", C['descrizione'], '/', hero, data) + f'''<section class="quote"><div class="wrap"><blockquote><p>“Il blues? È la madre della musica americana. Ecco cos’è: la sorgente.”</p><footer>B.B. King <span lang="en">· “The blues? It’s the mother of American music. That’s what it is, the source.”</span></footer></blockquote></div></section>
+<section class="hero"><div class="wrap">
 <div>
 <h1>Guitar Boutique<span>Collezione privata</span></h1>
 <p>Custom Shop, Masterbuilt e pezzi d'epoca: Fender, Gibson, PRS, Gretsch, Martin e amplificatori a valvole Fender, Marshall, Mesa Boogie e Carr. Clicca su uno strumento per vedere foto e scheda.</p>
@@ -98,7 +99,6 @@ def home(items):
 </div>
 <figure><img src="{e(hero)}" alt="Chitarra della collezione Guitar Boutique" width="600" height="800"></figure>
 </div></section>
-<section class="quote"><div class="wrap"><blockquote><p>“Il blues? È la madre della musica americana. Ecco cos’è: la sorgente.”</p><footer>B.B. King <span lang="en">· “The blues? It’s the mother of American music. That’s what it is, the source.”</span></footer></blockquote></div></section>
 <div class="bar"><div class="wrap" id="bar">
 <button class="chip" data-k="" aria-pressed="true">Tutti</button>
 <button class="chip" data-k="Elettrica" aria-pressed="false">Elettriche</button>
