@@ -2,7 +2,7 @@
 """Genera il sito statico in public/ a partire da content/strumenti/*.json e config.json.
 Uso: python3 build.py
 """
-import json, os, shutil, glob, datetime
+import json, os, shutil, glob, datetime, urllib.parse
 from html import escape as e
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -55,12 +55,29 @@ def head(title, desc, path, image=None, extra=''):
 '''
 
 
-def foot():
+WA_SVG = ('<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.9 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 10 9.9 5.2 16 5.2S27 10 27 15.9s-4.9 10.4-11 10.4z"/>'
+          '<path fill="#fff" d="M21.9 18.6c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-.9 1.2-.3.2-.6.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5s0-.4 0-.5l-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1 2.1 3.2 5.1 4.5c.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5s.3-1.3.2-1.5c0-.2-.2-.3-.5-.5z"/></svg>')
+
+
+def wa_link(testo):
+    return f"https://wa.me/{C['whatsapp']}?text=" + urllib.parse.quote(testo)
+
+
+def foot(testo_wa='Buongiorno, vi contatto dal sito Guitar Boutique.'):
     em = e(C['email'])
+    wa = ''
+    if C.get('whatsapp'):
+        num = C['whatsapp']
+        vis = f'+{num[:2]} {num[2:5]} {num[5:]}'
+        wa = (f'<p class="wa-line"><a class="wa-inline" href="{e(wa_link(testo_wa))}" rel="noopener">{WA_SVG}<span>WhatsApp {e(vis)}</span></a></p>')
+        fab = f'<a class="wa-fab" href="{e(wa_link(testo_wa))}" rel="noopener" aria-label="Scrivici su WhatsApp">{WA_SVG}</a>'
+    else:
+        fab = ''
     return f'''<footer id="contatti"><div class="wrap">
-<div><h2>Contatti</h2><p>Per informazioni su uno strumento scrivi a<br><a class="mail" href="mailto:{em}">{em}</a></p></div>
+<div><h2>Contatti</h2><p>Per informazioni su uno strumento scrivi a<br><a class="mail" href="mailto:{em}">{em}</a></p>{wa}</div>
 <div><p>{e(C['nome'])} · Collezione privata</p><p>Annunci su <a href="{e(C['mercatino'])}" rel="noopener">Mercatino Musicale</a></p></div>
 </div></footer>
+{fab}
 '''
 
 
@@ -138,7 +155,7 @@ def page(x, items):
 <p class="crumb"><a href="/">Collezione</a> › <a href="/#{[g for g, _, k in TIPI if k == x['tipo']][0]}">{e(x['tipo'])}</a></p>
 <div class="dlg">
 <div class="gal"><div class="track" id="track">{slides}</div><button class="nav prev" id="pv" aria-label="Foto precedente">‹</button><button class="nav next" id="nx" aria-label="Foto successiva">›</button><span class="count" id="cnt"></span></div>
-<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext buy-btn" href="#acquista" data-m="Acquisto">Acquista</a><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a></div>{link}
+<div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext buy-btn" href="#acquista" data-m="Acquisto">Acquista</a><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a>''' + (f'<a class="ext wa-btn" href="{e(wa_link("Buongiorno, sono interessato a " + x["titolo"] + "."))}" rel="noopener">{WA_SVG}WhatsApp</a>' if C.get('whatsapp') else '') + f'''</div>{link}
 <form class="req" id="richiesta" name="richiesta" method="POST" action="/grazie/" data-netlify="true" netlify-honeypot="bot-field">
 <span id="acquista"></span><h2 id="ftitle">Chiedi informazioni</h2>
 <input type="hidden" name="form-name" value="richiesta">
@@ -155,7 +172,7 @@ def page(x, items):
 </form></div>
 </div></div></main>
 {more}
-''' + foot() + '''<script>
+''' + foot(f"Buongiorno, sono interessato a {x['titolo']}.") + '''<script>
 {
 const tr=document.getElementById('track'),n=tr.children.length,th=document.getElementById('th');
 const idx=()=>Math.round(tr.scrollLeft/tr.clientWidth);

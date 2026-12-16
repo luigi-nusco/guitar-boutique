@@ -109,3 +109,10 @@ footer p{margin:0 0 6px}
 .info-btn{background:var(--plum);margin-right:0}
 .note{font-size:15px;color:var(--mute);margin:0}
 @media(max-width:600px){.buy{margin:0 7px 8px;min-height:40px;font-size:13px;border-radius:20px}}
+.wa-fab{position:fixed;right:18px;bottom:18px;z-index:20;width:58px;height:58px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgb(0 0 0/.3)}
+.wa-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wa-btn{background:#25d366;gap:8px}
+.wa-btn svg{width:22px;height:22px}
+.wa-inline{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;text-decoration:none;background:#25d366;border-radius:22px;padding:8px 16px 8px 10px;margin-top:8px}
+.wa-inline svg{width:24px;height:24px}
+footer{padding-bottom:90px}
