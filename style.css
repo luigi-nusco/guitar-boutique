@@ -116,3 +116,4 @@ footer p{margin:0 0 6px}
 .wa-inline{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;text-decoration:none;background:#25d366;border-radius:22px;padding:8px 16px 8px 10px;margin-top:8px}
 .wa-inline svg{width:24px;height:24px}
 footer{padding-bottom:90px}
+.wa-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
