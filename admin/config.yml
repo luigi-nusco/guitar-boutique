@@ -1,0 +1,50 @@
+backend:
+  name: github
+  repo: luigi-nusco/guitar-boutique
+  branch: main
+  commit_messages:
+    create: "Nuovo strumento: {{slug}}"
+    update: "Modifica strumento: {{slug}}"
+    delete: "Eliminato strumento: {{slug}}"
+    uploadMedia: "Foto caricata: {{path}}"
+    deleteMedia: "Foto eliminata: {{path}}"
+
+locale: it
+site_url: https://guitarboutique.it
+display_url: https://guitarboutique.it
+media_folder: img
+public_folder: /img
+
+collections:
+  - name: strumenti
+    label: Strumenti
+    label_singular: Strumento
+    folder: content/strumenti
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{titolo}}"
+    summary: "{{titolo}} · {{tipo}}"
+    sortable_fields: [titolo, tipo, marca]
+    view_groups:
+      - label: Tipo
+        field: tipo
+    preview_path: "strumenti/{{slug}}/"
+    fields:
+      - {label: Nome dello strumento, name: titolo, widget: string}
+      - label: Tipo
+        name: tipo
+        widget: select
+        options: [Elettrica, Semiacustica, Acustica, Amplificatore]
+        default: Elettrica
+      - {label: Marca, name: marca, widget: string, hint: "Es. Fender, Gibson, PRS, Marshall"}
+      - {label: Descrizione, name: descrizione, widget: text, required: false, hint: "Una riga per ogni caratteristica"}
+      - label: Foto
+        name: foto
+        widget: list
+        hint: "La prima foto è quella che si vede in vetrina"
+        field: {label: Foto, name: foto, widget: image, choose_url: false}
+      - {label: Link all'annuncio su Mercatino Musicale, name: link_mercatino, widget: string, required: false}
+      - {label: Nascondi dal sito, name: nascosto, widget: boolean, default: false, required: false, hint: "Per toglierlo dalla vetrina senza cancellarlo (es. venduto)"}
+      - {label: Ordine, name: ordine, widget: number, default: 0, value_type: int, required: false, hint: "Numero più basso = più in alto nel suo gruppo. Lascia 0 per metterlo tra i primi."}
