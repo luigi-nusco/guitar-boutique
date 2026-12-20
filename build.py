@@ -24,7 +24,12 @@ def load():
         if x.get('nascosto'):
             continue
         items.append(x)
-    return sorted(items, key=lambda x: (x.get('ordine', 9999), x['titolo']))
+    pos = {}
+    f = os.path.join(ROOT, 'content', 'ordine.json')
+    if os.path.exists(f):
+        pos = {slug: i for i, slug in enumerate(json.load(open(f, encoding='utf-8')).get('ordine') or [])}
+    # Gli strumenti non ancora nella lista (appena aggiunti) vanno per primi.
+    return sorted(items, key=lambda x: (x['slug'] in pos, pos.get(x['slug'], 0), x.get('ordine', 9999), x['titolo']))
 
 
 def head(title, desc, path, image=None, extra=''):

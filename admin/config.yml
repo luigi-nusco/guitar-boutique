@@ -47,4 +47,24 @@ collections:
         field: {label: Foto, name: foto, widget: image, choose_url: false}
       - {label: Link all'annuncio su Mercatino Musicale, name: link_mercatino, widget: string, required: false}
       - {label: Nascondi dal sito, name: nascosto, widget: boolean, default: false, required: false, hint: "Per toglierlo dalla vetrina senza cancellarlo (es. venduto)"}
-      - {label: Ordine, name: ordine, widget: number, default: 0, value_type: int, required: false, hint: "Numero più basso = più in alto nel suo gruppo. Lascia 0 per metterlo tra i primi."}
+
+  - name: impostazioni
+    label: Ordine in vetrina
+    files:
+      - name: ordine
+        label: Ordine degli strumenti
+        file: content/ordine.json
+        format: json
+        fields:
+          - label: Ordine
+            name: ordine
+            widget: list
+            hint: "Trascina gli strumenti per cambiarne la posizione: quello in alto compare per primo nel suo gruppo (elettriche, semiacustiche, acustiche, amplificatori). I nuovi strumenti compaiono per primi finché non li aggiungi qui."
+            field:
+              label: Strumento
+              name: strumento
+              widget: relation
+              collection: strumenti
+              value_field: "{{slug}}"
+              search_fields: [titolo, marca]
+              display_fields: [titolo]
