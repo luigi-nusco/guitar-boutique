@@ -75,12 +75,20 @@ def importa(path, lid):
     h1 = re.search(r'<h1>(.*?)</h1>', page[page.find('ann_head'):], re.S)
     titolo = re.sub(r'\s+', ' ', html.unescape(h1.group(1) if h1 else p['name'])).strip()
     righe = [r.strip() for r in html.unescape(p.get('description', '')).split('\n')]
-    descr = '\n'.join(r for r in righe if r and not TOGLI.match(r))
+    descr = '\n'.join(r for r in righe if r and not TOGLI.match(r) and 'guitarboutique.it' not in r.lower())
     s = slug(titolo) or lid
     if os.path.exists(os.path.join(ROOT, 'content', 'strumenti', s + '.json')):
         s = f'{s}-{lid}'
     foto = []
-    for i, u in enumerate(p.get('image', [])[:MAX_FOTO]):
+    imgs = p.get('image') or []
+    if isinstance(imgs, str):
+        imgs = [imgs]
+    # Se i dati strutturati hanno poche foto, prendo quelle della galleria dell'annuncio
+    galleria = re.findall(r'<a href="(https://pics\.mercatinomusicale\.com/p_hr/[^"]+\.jpg)" class="ann_prvw_lg_link"', page)
+    if len(galleria) > len(imgs):
+        imgs = galleria
+    imgs = list(dict.fromkeys(imgs))
+    for i, u in enumerate(imgs[:MAX_FOTO]):
         fn = f'{lid}_{i}.jpg'
         dest = os.path.join(ROOT, 'img', fn)
         if not foto_sicura(u):
