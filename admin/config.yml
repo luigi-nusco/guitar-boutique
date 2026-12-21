@@ -2,6 +2,7 @@ backend:
   name: github
   repo: luigi-nusco/guitar-boutique
   branch: main
+  site_domain: willowy-fudge-1ff306.netlify.app
   commit_messages:
     create: "Nuovo strumento: {{slug}}"
     update: "Modifica strumento: {{slug}}"
