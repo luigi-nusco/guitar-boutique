@@ -8,6 +8,7 @@ from html import escape as e
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
 C = json.load(open(os.path.join(ROOT, 'config.json'), encoding='utf-8'))
+C['whatsapp'] = ''.join(c for c in str(C.get('whatsapp') or '') if c.isdigit())
 BASE = C['url'].rstrip('/')
 TIPI = [('elettriche', 'Chitarre elettriche', 'Elettrica'), ('semiacustiche', 'Chitarre semiacustiche', 'Semiacustica'),
         ('acustiche', 'Chitarre acustiche', 'Acustica'), ('amplificatori', 'Amplificatori', 'Amplificatore')]
@@ -72,9 +73,6 @@ def head(title, desc, path, image=None, extra='', og_type='website', image_alt='
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(taglia(desc, 200))}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 {extra}
 </head>
@@ -85,6 +83,10 @@ def head(title, desc, path, image=None, extra='', og_type='website', image_alt='
 
 WA_SVG = ('<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.9 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 10 9.9 5.2 16 5.2S27 10 27 15.9s-4.9 10.4-11 10.4z"/>'
           '<path fill="#fff" d="M21.9 18.6c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-.9 1.2-.3.2-.6.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5s0-.4 0-.5l-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1 2.1 3.2 5.1 4.5c.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5s.3-1.3.2-1.5c0-.2-.2-.3-.5-.5z"/></svg>')
+
+
+def link_sicuro(u):
+    return isinstance(u, str) and urllib.parse.urlsplit(u.strip()).scheme in ('http', 'https')
 
 
 def wa_link(testo):
@@ -200,7 +202,8 @@ def page(x, items):
     thumbs = ''.join(f'<button data-i="{i}" aria-label="Foto {i + 1}"><img src="{e(p)}" alt="" loading="lazy"></button>' for i, p in enumerate(x['foto']))
     same = [y for y in items if y['tipo'] == x['tipo'] and y['slug'] != x['slug']][:4]
     more = f'<section class="list"><div class="wrap"><div class="grp" data-k="{e(x['tipo'])}"><h2>Altri strumenti</h2><div class="grid">{"".join(map(card, same))}</div></div></div></section>' if same else ''
-    link = f'<a class="ext" href="{e(x["link_mercatino"])}" rel="noopener">Vedi l\'annuncio su Mercatino Musicale</a>' if x.get('link_mercatino') else ''
+    # Solo indirizzi web veri (http/https): un link "javascript:" inserito per errore dal pannello non finisce sul sito.
+    link = f'<a class="ext" href="{e(x["link_mercatino"])}" rel="noopener">Vedi l\'annuncio su Mercatino Musicale</a>' if link_sicuro(x.get('link_mercatino')) else ''
     return head(f"{x['titolo']} · {tipo.capitalize()} | {C['nome']}", desc, f"/strumenti/{x['slug']}/", first, data,
                 og_type='article', image_alt=x['titolo']) + f'''<main class="detail"><div class="wrap">
 <p class="crumb"><a href="/">Collezione</a> › <a href="/#{gid}">{e(gname)}</a></p>
@@ -279,6 +282,7 @@ def main():
     os.makedirs(OUT)
     shutil.copy(os.path.join(ROOT, 'style.css'), OUT)
     shutil.copytree(os.path.join(ROOT, 'img'), os.path.join(OUT, 'img'))
+    shutil.copytree(os.path.join(ROOT, 'fonts'), os.path.join(OUT, 'fonts'))
     if os.path.isdir(os.path.join(ROOT, 'admin')):
         shutil.copytree(os.path.join(ROOT, 'admin'), os.path.join(OUT, 'admin'))
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(home(items))

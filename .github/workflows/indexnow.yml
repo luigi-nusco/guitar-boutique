@@ -17,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Attendi la pubblicazione su Netlify
         run: sleep 150
-      - run: python3 .github/scripts/indexnow.py "${{ github.event.inputs.giorni || '2' }}"
+      - name: Invia a IndexNow
+        env:
+          GIORNI: ${{ github.event.inputs.giorni || '2' }}
+        run: |
+          case "$GIORNI" in (''|*[!0-9]*) echo "Il numero di giorni deve essere un numero"; exit 1;; esac
+          python3 .github/scripts/indexnow.py "$GIORNI"

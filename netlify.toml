@@ -2,11 +2,27 @@
   command = "python3 build.py"
   publish = "public"
 
+# Protezioni di sicurezza per tutte le pagine del sito:
+# - il sito non può essere messo dentro pagine altrui (contro il "clickjacking")
+# - il browser non indovina il tipo dei file (una "foto" non può diventare una pagina)
+# - agli altri siti si comunica solo il dominio di provenienza, non la pagina esatta
+# - nessun accesso a fotocamera, microfono, posizione
+# - i moduli possono inviare dati solo al sito stesso
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+
 # Il pannello di amministrazione e la pagina "grazie" non devono finire su Google
 [[headers]]
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "/grazie/*"
