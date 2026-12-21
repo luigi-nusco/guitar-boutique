@@ -1,3 +1,14 @@
 [build]
   command = "python3 build.py"
   publish = "public"
+
+# Il pannello di amministrazione e la pagina "grazie" non devono finire su Google
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/grazie/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

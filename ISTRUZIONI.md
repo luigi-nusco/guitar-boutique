@@ -19,10 +19,12 @@ Ogni richiesta ti arriva con nome, email, telefono e lo strumento scelto; rispon
 (Il piano gratuito di Netlify include 100 richieste al mese.)
 
 ## Farsi trovare su Google
-1. Vai su https://search.google.com/search-console e aggiungi il sito (tipo "Prefisso URL", con l'indirizzo Netlify).
-2. Verifica la proprietà con il "tag HTML": manda a Claude il codice e lo aggiungiamo al sito.
-3. In "Sitemap" inserisci `sitemap.xml` e invia.
-4. Fai lo stesso su Bing Webmaster Tools (https://www.bing.com/webmasters), che può importare tutto da Search Console.
+Il sito genera da solo `sitemap.xml` (con le foto di ogni strumento), `robots.txt`, titoli e descrizioni per ogni pagina e i dati strutturati per Google.
+1. Vai su https://search.google.com/search-console e aggiungi la proprietà "Prefisso URL" con `https://guitarboutique.it`.
+2. Scegli la verifica con "Tag HTML": copia solo il codice dentro `content="..."` e incollalo in `config.json` nel campo `google_verifica` (oppure mandalo a Claude). Dopo la pubblicazione premi "Verifica".
+3. In Search Console > Sitemap scrivi `sitemap.xml` e premi Invia.
+4. In "Controllo URL" incolla l'indirizzo della home e premi "Richiedi indicizzazione" (puoi farlo anche per qualche strumento importante).
+5. Su Bing Webmaster Tools (https://www.bing.com/webmasters) scegli "Importa da Google Search Console": è il modo più rapido. In alternativa metti il codice di Bing nel campo `bing_verifica`.
 
 Per più visite:
 - Un dominio tuo (es. guitarboutique.it) è più facile da ricordare e da trovare; si collega a Netlify da Domain management.
