@@ -60,12 +60,15 @@ collections:
           - label: Ordine
             name: ordine
             widget: list
+            collapsed: true
+            summary: "{{fields.strumento}}"
+            label_singular: strumento
             hint: "Trascina gli strumenti per cambiarne la posizione: quello in alto compare per primo nel suo gruppo (elettriche, semiacustiche, acustiche, amplificatori). I nuovi strumenti compaiono per primi finché non li aggiungi qui."
             field:
               label: Strumento
               name: strumento
               widget: relation
               collection: strumenti
-              value_field: "{{slug}}"
+              value_field: "{{titolo}}"
               search_fields: [titolo, marca]
               display_fields: [titolo]

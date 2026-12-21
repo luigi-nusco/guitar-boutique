@@ -27,9 +27,12 @@ def load():
     pos = {}
     f = os.path.join(ROOT, 'content', 'ordine.json')
     if os.path.exists(f):
-        pos = {slug: i for i, slug in enumerate(json.load(open(f, encoding='utf-8')).get('ordine') or [])}
+        # la lista contiene i titoli (o, nelle versioni vecchie, gli slug)
+        pos = {v: i for i, v in enumerate(json.load(open(f, encoding='utf-8')).get('ordine') or [])}
+    def p(x):
+        return pos.get(x['titolo'], pos.get(x['slug']))
     # Gli strumenti non ancora nella lista (appena aggiunti) vanno per primi.
-    return sorted(items, key=lambda x: (x['slug'] in pos, pos.get(x['slug'], 0), x.get('ordine', 9999), x['titolo']))
+    return sorted(items, key=lambda x: (p(x) is not None, p(x) or 0, x.get('ordine', 9999), x['titolo']))
 
 
 def head(title, desc, path, image=None, extra=''):
