@@ -43,3 +43,10 @@ Per importare subito senza aspettare la notte: GitHub > repository > Actions > "
 Crea un file in `content/strumenti/` (copia uno esistente) e metti le foto in `img/`.
 Campi: titolo, tipo (Elettrica, Semiacustica, Acustica, Amplificatore), marca, descrizione, foto, link_mercatino (facoltativo), ordine.
 Per nascondere uno strumento venduto aggiungi `"nascosto": true`.
+
+## Sicurezza
+Il sito ha già le protezioni principali: intestazioni di sicurezza (in `netlify.toml`), pannello `/admin` con controllo d'integrità del programma Decap CMS e caratteri ospitati sul sito, senza Google Fonts.
+- Se aggiorni la versione di Decap CMS in `admin/index.html`, aggiorna anche il codice `integrity`, altrimenti il pannello non si apre.
+- Su GitHub, in Settings > Advanced Security, tieni attivi "Secret Protection" e "Push protection".
+- Su GitHub, in Settings (del tuo profilo) > Emails, tieni attivo "Keep my email addresses private".
+- Non mettere mai password o chiavi segrete nei file del repository: è pubblico.
