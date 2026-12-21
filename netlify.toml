@@ -12,3 +12,10 @@
   for = "/grazie/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# L'indirizzo tecnico di Netlify porta sempre al dominio principale (un solo indirizzo per Google)
+[[redirects]]
+  from = "https://willowy-fudge-1ff306.netlify.app/*"
+  to = "https://guitarboutique.it/:splat"
+  status = 301
+  force = true
