@@ -296,6 +296,9 @@ def main():
         + '<main class="detail thanks"><div class="wrap"><h1>Pagina non trovata</h1><p>Lo strumento che cercavi potrebbe essere stato tolto dalla vetrina.</p><a class="ext" href="/">Guarda la collezione</a></div></main>\n'
         + foot() + '</body>\n</html>\n')
     sitemap(items)
+    if C.get('indexnow_key'):
+        # File di verifica per IndexNow (Bing e altri motori vengono avvisati quando cambia una pagina)
+        open(os.path.join(OUT, C['indexnow_key'] + '.txt'), 'w').write(C['indexnow_key'])
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {BASE}/sitemap.xml\n')
     print(f'Generati {len(items)} strumenti in {OUT}')
 

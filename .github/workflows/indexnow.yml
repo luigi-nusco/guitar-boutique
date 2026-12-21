@@ -1,0 +1,22 @@
+name: Avvisa Bing delle pagine nuove (IndexNow)
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Importa annunci da Mercatino Musicale"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      giorni:
+        description: "Invia le pagine modificate negli ultimi N giorni (999 = tutte)"
+        default: "2"
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attendi la pubblicazione su Netlify
+        run: sleep 150
+      - run: python3 .github/scripts/indexnow.py "${{ github.event.inputs.giorni || '2' }}"

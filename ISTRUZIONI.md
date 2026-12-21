@@ -26,6 +26,8 @@ Il sito genera da solo `sitemap.xml` (con le foto di ogni strumento), `robots.tx
 4. In "Controllo URL" incolla l'indirizzo della home e premi "Richiedi indicizzazione" (puoi farlo anche per qualche strumento importante).
 5. Su Bing Webmaster Tools (https://www.bing.com/webmasters) scegli "Importa da Google Search Console": è il modo più rapido. In alternativa metti il codice di Bing nel campo `bing_verifica`.
 
+Bing (e gli altri motori che usano IndexNow) viene avvisato in automatico: dopo ogni modifica al sito GitHub invia a Bing le pagine nuove o cambiate (GitHub > Actions > "Avvisa Bing delle pagine nuove"). Per reinviare tutte le pagine: Run workflow con "999".
+
 Per più visite:
 - Un dominio tuo (es. guitarboutique.it) è più facile da ricordare e da trovare; si collega a Netlify da Domain management.
 - Metti il link al sito nel profilo di Mercatino Musicale, su Instagram/Facebook e nei gruppi di chitarristi.
