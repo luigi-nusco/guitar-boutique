@@ -4,7 +4,7 @@ Aggiunge solo strumenti nuovi: non cancella né modifica quelli già presenti,
 così gli strumenti venduti restano in vetrina (per toglierne uno: "nascosto": true).
 Uso: python3 sync.py
 """
-import json, os, re, glob, html, time, unicodedata, urllib.request
+import json, os, re, glob, html, time, unicodedata, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 C = json.load(open(os.path.join(ROOT, 'config.json'), encoding='utf-8'))
@@ -46,6 +46,12 @@ def known_ids():
     return ids
 
 
+def foto_sicura(u):
+    """Accetta solo foto https dai server di Mercatino Musicale."""
+    p = urllib.parse.urlsplit(u if isinstance(u, str) else '')
+    return p.scheme == 'https' and (p.hostname == 'mercatinomusicale.com' or (p.hostname or '').endswith('.mercatinomusicale.com'))
+
+
 def is_strumento(cat):
     parts = cat.split(' > ')
     return len(parts) >= 2 and (parts[1] in TIPI or parts[1].startswith('Amplificatori'))
@@ -77,9 +83,13 @@ def importa(path, lid):
     for i, u in enumerate(p.get('image', [])[:MAX_FOTO]):
         fn = f'{lid}_{i}.jpg'
         dest = os.path.join(ROOT, 'img', fn)
+        if not foto_sicura(u):
+            print('  foto da un indirizzo non previsto, salto', u)
+            continue
         try:
             data = get(u.replace('/p_hr/', '/p_z/'))
-            if len(data) > 2000:
+            # Salvo solo vere foto JPEG (i file JPEG iniziano sempre con FF D8 FF)
+            if len(data) > 2000 and data[:3] == b'\xff\xd8\xff':
                 open(dest, 'wb').write(data)
                 foto.append('/img/' + fn)
         except Exception as ex:
