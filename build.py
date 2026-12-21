@@ -2,7 +2,7 @@
 """Genera il sito statico in public/ a partire da content/strumenti/*.json e config.json.
 Uso: python3 build.py
 """
-import json, os, shutil, glob, datetime, urllib.parse
+import json, os, shutil, glob, subprocess, urllib.parse
 from html import escape as e
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -35,25 +35,45 @@ def load():
     return sorted(items, key=lambda x: (p(x) is not None, p(x) or 0, x.get('ordine', 9999), x['titolo']))
 
 
-def head(title, desc, path, image=None, extra=''):
+TIPO_IT = {'Elettrica': 'chitarra elettrica', 'Semiacustica': 'chitarra semiacustica', 'Acustica': 'chitarra acustica',
+           'Amplificatore': 'amplificatore'}
+
+
+def taglia(testo, n=155):
+    """Accorcia il testo a n caratteri senza spezzare le parole."""
+    testo = ' '.join(testo.split())
+    if len(testo) <= n:
+        return testo
+    return testo[:n - 1].rsplit(' ', 1)[0].rstrip(' ,.;:·-') + '…'
+
+
+def head(title, desc, path, image=None, extra='', og_type='website', image_alt=''):
     url = BASE + path
     img = BASE + image if image else ''
+    verifica = ''.join(f'<meta name="{n}" content="{e(C[k])}">\n' for k, n in
+                       (('google_verifica', 'google-site-verification'), ('bing_verifica', 'msvalidate.01')) if C.get(k))
+    og_img = (f'<meta property="og:image" content="{e(img)}">\n<meta property="og:image:alt" content="{e(image_alt or title)}">\n'
+              f'<meta name="twitter:image" content="{e(img)}">') if img else ''
     return f'''<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc[:160])}">
+<meta name="description" content="{e(taglia(desc, 155))}">
 <link rel="canonical" href="{e(url)}">
-<meta property="og:type" content="website">
+{verifica}<meta property="og:type" content="{og_type}">
+<meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="{e(C['nome'])}">
 <meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc[:200])}">
+<meta property="og:description" content="{e(taglia(desc, 200))}">
 <meta property="og:url" content="{e(url)}">
-{f'<meta property="og:image" content="{e(img)}">' if img else ''}
+{og_img}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(taglia(desc, 200))}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 {extra}
@@ -97,7 +117,7 @@ def card(x):
     img = x['foto'][0] if x['foto'] else ''
     u = f'/strumenti/{e(x["slug"])}/'
     return (f'<div class="card" data-k="{e(x["tipo"])}" data-b="{e(x["marca"])}"><a class="cl" href="{u}">'
-            f'<img loading="lazy" src="{e(img)}" alt="{e(x["titolo"])}" width="600" height="800">'
+            f'<img loading="lazy" src="{e(img)}" alt="{e(x["titolo"])}, {e(TIPO_IT.get(x["tipo"], x["tipo"].lower()))} {e(x["marca"])}" width="600" height="800">'
             f'<div><small>{e(x["marca"])}</small><h3>{e(x["titolo"])}</h3></div></a>'
             f'</div>')
 
@@ -106,25 +126,34 @@ def home(items):
     ng = sum(1 for x in items if x['tipo'] in CHITARRE)
     na = len(items) - ng
     marche = sorted({x['marca'] for x in items})
-    hero = next((x['foto'][0] for x in items if x['foto'] and 'beano' in x['slug']), items[0]['foto'][0] if items and items[0]['foto'] else '')
+    hx = next((x for x in items if x['foto'] and 'beano' in x['slug']), next((x for x in items if x['foto']), None))
+    hero = hx['foto'][0] if hx else ''
+    hero_alt = hx['titolo'] if hx else 'Chitarra della collezione Guitar Boutique'
     groups = ''
     for gid, name, k in TIPI:
         xs = [x for x in items if x['tipo'] == k]
         if xs:
             groups += f'<div class="grp" id="{gid}" data-k="{k}"><h2>{name}<small>{len(xs)}</small></h2><div class="grid">{"".join(map(card, xs))}</div></div>'
-    data = ld([{"@context": "https://schema.org", "@type": "WebSite", "name": C['nome'], "url": BASE + '/'},
-               {"@context": "https://schema.org", "@type": "Organization", "name": C['nome'], "url": BASE + '/', "email": C['email']},
-               {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+    org = {"@context": "https://schema.org", "@type": "Organization", "@id": BASE + '/#org', "name": C['nome'], "url": BASE + '/',
+           "email": C['email'], "description": C['descrizione']}
+    if C.get('mercatino'):
+        org["sameAs"] = [C['mercatino']]
+    if C.get('whatsapp'):
+        org["telephone"] = '+' + C['whatsapp']
+    data = ld([{"@context": "https://schema.org", "@type": "WebSite", "name": C['nome'], "url": BASE + '/', "inLanguage": "it-IT",
+                "description": C['descrizione'], "publisher": {"@id": BASE + '/#org'}},
+               org,
+               {"@context": "https://schema.org", "@type": "ItemList", "name": "Collezione Guitar Boutique", "itemListElement": [
                    {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/strumenti/{x['slug']}/", "name": x['titolo']} for i, x in enumerate(items)]}])
     opts = ''.join(f'<option>{e(b)}</option>' for b in marche)
-    return head(f"{C['nome']} · Collezione di chitarre e amplificatori", C['descrizione'], '/', hero, data) + f'''<section class="quote"><div class="wrap"><blockquote><p>“Il blues? È la madre della musica americana. Ecco cos’è: la sorgente.”</p><footer>B.B. King <span lang="en">· “The blues? It’s the mother of American music. That’s what it is, the source.”</span></footer></blockquote></div></section>
+    return head(f"{C['nome']} · Chitarre Custom Shop, vintage e amplificatori a valvole", C['descrizione'], '/', hero, data, image_alt=hero_alt) + f'''<section class="quote"><div class="wrap"><blockquote><p>“Il blues? È la madre della musica americana. Ecco cos’è: la sorgente.”</p><footer>B.B. King <span lang="en">· “The blues? It’s the mother of American music. That’s what it is, the source.”</span></footer></blockquote></div></section>
 <section class="hero"><div class="wrap">
 <div>
 <h1>Guitar Boutique<span>Collezione privata</span></h1>
 <p>Custom Shop, Masterbuilt e pezzi d'epoca: Fender, Gibson, PRS, Gretsch, Martin e amplificatori a valvole Fender, Marshall, Mesa Boogie e Carr. Clicca su uno strumento per vedere foto e scheda.</p>
 <div class="stats"><div><b>{ng}</b>chitarre</div><div><b>{na}</b>amplificatori</div><div><b>{len(marche)}</b>marche</div></div>
 </div>
-<figure><img src="{e(hero)}" alt="Chitarra della collezione Guitar Boutique" width="600" height="800"></figure>
+<figure><img src="{e(hero)}" alt="{e(hero_alt)}" width="600" height="800" fetchpriority="high"></figure>
 </div></section>
 <div class="bar"><div class="wrap" id="bar">
 <button class="chip" data-k="" aria-pressed="true">Tutti</button>
@@ -149,18 +178,32 @@ document.getElementById('brand').addEventListener('change',ev=>{fb=ev.target.val
 
 
 def page(x, items):
-    desc = (x['descrizione'].replace('\n', ' · ') or f"{x['titolo']}, {x['tipo'].lower()} {x['marca']} della collezione Guitar Boutique.")
+    tipo = TIPO_IT.get(x['tipo'], x['tipo'].lower())
+    gid, gname = next((g, n) for g, n, k in TIPI if k == x['tipo'])
+    url = f"{BASE}/strumenti/{x['slug']}/"
+    # La descrizione arriva spesso da Mercatino (a volte in inglese): la apro con una frase in italiano.
+    intro = f"{x['titolo']}: {tipo} {x['marca']} della collezione privata {C['nome']}."
+    dettagli = ' · '.join(r.strip() for r in x['descrizione'].splitlines() if r.strip())
+    desc = intro + (' ' + dettagli if dettagli else ' Foto e scheda dello strumento.')
     first = x['foto'][0] if x['foto'] else None
-    data = ld({"@context": "https://schema.org", "@type": "Product", "name": x['titolo'], "brand": {"@type": "Brand", "name": x['marca']},
-               "category": x['tipo'], "description": x['descrizione'] or x['titolo'], "image": [BASE + p for p in x['foto']],
-               "url": f"{BASE}/strumenti/{x['slug']}/"})
-    slides = ''.join(f'<img src="{e(p)}" alt="{e(x["titolo"])}, foto {i + 1}" width="600" height="800"{"" if i == 0 else " loading=lazy"}>' for i, p in enumerate(x['foto']))
+    pagina = {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": x['titolo'], "inLanguage": "it-IT",
+              "description": taglia(desc, 300), "isPartOf": {"@type": "WebSite", "name": C['nome'], "url": BASE + '/'},
+              "about": {"@type": "Thing", "name": x['titolo'], "description": x['descrizione'] or x['titolo']}}
+    if x['foto']:
+        pagina["primaryImageOfPage"] = {"@type": "ImageObject", "url": BASE + first}
+        pagina["image"] = [BASE + p for p in x['foto']]
+    data = ld([pagina,
+               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": 1, "name": "Collezione", "item": BASE + '/'},
+                   {"@type": "ListItem", "position": 2, "name": x['titolo'], "item": url}]}])
+    slides = ''.join(f'<img src="{e(p)}" alt="{e(x["titolo"])}, {e(tipo)} {e(x["marca"])}, foto {i + 1} di {len(x["foto"])}" width="600" height="800"{" fetchpriority=high" if i == 0 else " loading=lazy"}>' for i, p in enumerate(x['foto']))
     thumbs = ''.join(f'<button data-i="{i}" aria-label="Foto {i + 1}"><img src="{e(p)}" alt="" loading="lazy"></button>' for i, p in enumerate(x['foto']))
     same = [y for y in items if y['tipo'] == x['tipo'] and y['slug'] != x['slug']][:4]
     more = f'<section class="list"><div class="wrap"><div class="grp" data-k="{e(x['tipo'])}"><h2>Altri strumenti</h2><div class="grid">{"".join(map(card, same))}</div></div></div></section>' if same else ''
     link = f'<a class="ext" href="{e(x["link_mercatino"])}" rel="noopener">Vedi l\'annuncio su Mercatino Musicale</a>' if x.get('link_mercatino') else ''
-    return head(f"{x['titolo']} · {C['nome']}", desc, f"/strumenti/{x['slug']}/", first, data) + f'''<main class="detail"><div class="wrap">
-<p class="crumb"><a href="/">Collezione</a> › <a href="/#{[g for g, _, k in TIPI if k == x['tipo']][0]}">{e(x['tipo'])}</a></p>
+    return head(f"{x['titolo']} · {tipo.capitalize()} | {C['nome']}", desc, f"/strumenti/{x['slug']}/", first, data,
+                og_type='article', image_alt=x['titolo']) + f'''<main class="detail"><div class="wrap">
+<p class="crumb"><a href="/">Collezione</a> › <a href="/#{gid}">{e(gname)}</a></p>
 <div class="dlg">
 <div class="gal"><div class="track" id="track">{slides}</div><button class="nav prev" id="pv" aria-label="Foto precedente">‹</button><button class="nav next" id="nx" aria-label="Foto successiva">›</button><span class="count" id="cnt"></span></div>
 <div class="info"><small>{e(x['marca'])} · {e(x['tipo'])}</small><h1>{e(x['titolo'])}</h1><div class="desc">{e(x['descrizione'])}</div><div class="thumbs" id="th">{thumbs}</div><div class="acts"><a class="ext info-btn" href="#richiesta" data-m="Informazioni">Chiedi informazioni</a>''' + (f'<a class="ext wa-btn" href="{e(wa_link("Buongiorno, sono interessato a " + x["titolo"] + "."))}" rel="noopener">{WA_SVG}WhatsApp</a>' if C.get('whatsapp') else '') + f'''</div>{link}
@@ -203,6 +246,32 @@ if(location.hash==='#acquista')mode('Acquisto');
 '''
 
 
+def ultima_modifica(*files):
+    """Data dell'ultima modifica (da git) dei file indicati; None se git non è disponibile."""
+    try:
+        out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', *files], cwd=ROOT,
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+        return out or None
+    except Exception:
+        return None
+
+
+def sitemap(items):
+    """sitemap.xml con le foto di ogni strumento (aiuta Google Immagini) e la data reale di modifica."""
+    def url(loc, lastmod, foto, titolo):
+        imgs = ''.join(f'<image:image><image:loc>{e(BASE + f)}</image:loc></image:image>' for f in foto)
+        lm = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
+        return f'<url><loc>{e(loc)}</loc>{lm}{imgs}</url>\n'
+    files = [os.path.join('content', 'strumenti', x['slug'] + '.json') for x in items]
+    righe = url(BASE + '/', ultima_modifica('content', 'build.py', 'config.json', 'style.css'),
+                [x['foto'][0] for x in items if x['foto']], C['nome'])
+    righe += ''.join(url(f"{BASE}/strumenti/{x['slug']}/", ultima_modifica(f, 'build.py'), x['foto'], x['titolo'])
+                     for x, f in zip(items, files))
+    open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + righe + '</urlset>\n')
+
+
 def main():
     items = load()
     if os.path.exists(OUT):
@@ -222,12 +291,12 @@ def main():
         head(f"Richiesta inviata · {C['nome']}", 'Richiesta inviata', '/grazie/', extra='<meta name="robots" content="noindex">')
         + '<main class="detail thanks"><div class="wrap"><h1>Grazie, richiesta inviata</h1><p>Ti risponderò al più presto all\'indirizzo email che hai indicato.</p><a class="ext" href="/">Torna alla collezione</a></div></main>\n'
         + foot() + '</body>\n</html>\n')
-    today = datetime.date.today().isoformat()
-    urls = [BASE + '/'] + [f"{BASE}/strumenti/{x['slug']}/" for x in items]
-    open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'<url><loc>{e(u)}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
-    open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n')
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(
+        head(f"Pagina non trovata · {C['nome']}", 'Pagina non trovata', '/404.html', extra='<meta name="robots" content="noindex">')
+        + '<main class="detail thanks"><div class="wrap"><h1>Pagina non trovata</h1><p>Lo strumento che cercavi potrebbe essere stato tolto dalla vetrina.</p><a class="ext" href="/">Guarda la collezione</a></div></main>\n'
+        + foot() + '</body>\n</html>\n')
+    sitemap(items)
+    open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {BASE}/sitemap.xml\n')
     print(f'Generati {len(items)} strumenti in {OUT}')
 
 
